@@ -55,6 +55,21 @@ func (mr *MockMatcherMetadataStoreMockRecorder) GCVulnerabilityUpdates(ctx, acti
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GCVulnerabilityUpdates", reflect.TypeOf((*MockMatcherMetadataStore)(nil).GCVulnerabilityUpdates), ctx, activeUpdaters, lastUpdate)
 }
 
+// GetAllVulnerabilityUpdates mocks base method.
+func (m *MockMatcherMetadataStore) GetAllVulnerabilityUpdates(ctx context.Context) (map[string]time.Time, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllVulnerabilityUpdates", ctx)
+	ret0, _ := ret[0].(map[string]time.Time)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllVulnerabilityUpdates indicates an expected call of GetAllVulnerabilityUpdates.
+func (mr *MockMatcherMetadataStoreMockRecorder) GetAllVulnerabilityUpdates(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllVulnerabilityUpdates", reflect.TypeOf((*MockMatcherMetadataStore)(nil).GetAllVulnerabilityUpdates), ctx)
+}
+
 // GetLastVulnerabilityUpdate mocks base method.
 func (m *MockMatcherMetadataStore) GetLastVulnerabilityUpdate(ctx context.Context) (time.Time, error) {
 	m.ctrl.T.Helper()

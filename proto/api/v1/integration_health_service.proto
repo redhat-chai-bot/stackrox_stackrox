@@ -25,6 +25,9 @@ message VulnDefinitionsInfoRequest {
 
 message VulnDefinitionsInfo {
   google.protobuf.Timestamp last_updated_timestamp = 1;
+  // per_source_last_updated maps each vulnerability source (e.g., "alpine.json.zst")
+  // to its last update timestamp.
+  map<string, google.protobuf.Timestamp> per_source_last_updated = 2;
 }
 
 service IntegrationHealthService {

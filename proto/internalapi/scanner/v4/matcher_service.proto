@@ -45,6 +45,9 @@ message ScanSBOMResponse {
 
 message Metadata {
   google.protobuf.Timestamp LastVulnerabilityUpdate = 1;
+  // per_source_last_updated maps each vulnerability source (e.g., "alpine.json.zst")
+  // to its last update timestamp.
+  map<string, google.protobuf.Timestamp> per_source_last_updated = 2;
 }
 
 // Matcher finds vulnerabilities in index reports.

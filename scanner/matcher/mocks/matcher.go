@@ -73,6 +73,21 @@ func (mr *MockMatcherMockRecorder) DecodeSBOM(ctx, data any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DecodeSBOM", reflect.TypeOf((*MockMatcher)(nil).DecodeSBOM), ctx, data)
 }
 
+// GetAllVulnerabilityUpdates mocks base method.
+func (m *MockMatcher) GetAllVulnerabilityUpdates(ctx context.Context) (map[string]time.Time, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllVulnerabilityUpdates", ctx)
+	ret0, _ := ret[0].(map[string]time.Time)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllVulnerabilityUpdates indicates an expected call of GetAllVulnerabilityUpdates.
+func (mr *MockMatcherMockRecorder) GetAllVulnerabilityUpdates(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllVulnerabilityUpdates", reflect.TypeOf((*MockMatcher)(nil).GetAllVulnerabilityUpdates), ctx)
+}
+
 // GetKnownDistributions mocks base method.
 func (m *MockMatcher) GetKnownDistributions(ctx context.Context) []claircore.Distribution {
 	m.ctrl.T.Helper()

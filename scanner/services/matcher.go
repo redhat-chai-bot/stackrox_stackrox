@@ -3,9 +3,11 @@ package services
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
+	"time"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"github.com/quay/claircore"
@@ -26,6 +28,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 var matcherAuth = perrpc.FromMap(map[authz.Authorizer][]string{
@@ -112,9 +115,38 @@ func (s *matcherService) GetMetadata(ctx context.Context, _ *protocompat.Empty) 
 	if err != nil {
 		return nil, fmt.Errorf("internal error: %w", err)
 	}
+
+	allUpdates, err := s.matcher.GetAllVulnerabilityUpdates(ctx)
+	if err != nil {
+		slog.WarnContext(ctx, "getting per-source vulnerability updates", "reason", err)
+	}
+
+	perSource, err := convertPerSourceUpdates(allUpdates)
+	if err != nil {
+		slog.WarnContext(ctx, "converting per-source vulnerability updates", "reason", err)
+	}
+
 	return &v4.Metadata{
 		LastVulnerabilityUpdate: timestamp,
+		PerSourceLastUpdated:   perSource,
 	}, nil
+}
+
+func convertPerSourceUpdates(updates map[string]time.Time) (map[string]*timestamppb.Timestamp, error) {
+	if len(updates) == 0 {
+		return nil, nil
+	}
+	result := make(map[string]*timestamppb.Timestamp, len(updates))
+	var errs []error
+	for source, t := range updates {
+		ts, err := protocompat.ConvertTimeToTimestampOrError(t)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("source %q: %w", source, err))
+			continue
+		}
+		result[source] = ts
+	}
+	return result, errors.Join(errs...)
 }
 
 // RegisterServiceServer registers this service with the given gRPC Server.

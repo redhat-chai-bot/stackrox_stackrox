@@ -255,7 +255,8 @@ func (s *scannerv4) GetVulnDefinitionsInfo() (*v1.VulnDefinitionsInfo, error) {
 	}
 
 	return &v1.VulnDefinitionsInfo{
-		LastUpdatedTimestamp: lastTms,
+		LastUpdatedTimestamp:  lastTms,
+		PerSourceLastUpdated: metadata.GetPerSourceLastUpdated(),
 	}, nil
 }
 

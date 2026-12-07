@@ -295,8 +295,11 @@ func (x *ScanSBOMResponse) GetVulnerabilityReport() *VulnerabilityReport {
 type Metadata struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	LastVulnerabilityUpdate *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=LastVulnerabilityUpdate,proto3" json:"LastVulnerabilityUpdate,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// per_source_last_updated maps each vulnerability source (e.g., "alpine.json.zst")
+	// to its last update timestamp.
+	PerSourceLastUpdated map[string]*timestamppb.Timestamp `protobuf:"bytes,2,rep,name=per_source_last_updated,json=perSourceLastUpdated,proto3" json:"per_source_last_updated,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Metadata) Reset() {
@@ -336,6 +339,13 @@ func (x *Metadata) GetLastVulnerabilityUpdate() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Metadata) GetPerSourceLastUpdated() map[string]*timestamppb.Timestamp {
+	if x != nil {
+		return x.PerSourceLastUpdated
+	}
+	return nil
+}
+
 var File_internalapi_scanner_v4_matcher_service_proto protoreflect.FileDescriptor
 
 const file_internalapi_scanner_v4_matcher_service_proto_rawDesc = "" +
@@ -357,9 +367,13 @@ const file_internalapi_scanner_v4_matcher_service_proto_rawDesc = "" +
 	"\n" +
 	"media_type\x18\x02 \x01(\tR\tmediaType\"f\n" +
 	"\x10ScanSBOMResponse\x12R\n" +
-	"\x14vulnerability_report\x18\x01 \x01(\v2\x1f.scanner.v4.VulnerabilityReportR\x13vulnerabilityReport\"`\n" +
+	"\x14vulnerability_report\x18\x01 \x01(\v2\x1f.scanner.v4.VulnerabilityReportR\x13vulnerabilityReport\"\xac\x02\n" +
 	"\bMetadata\x12T\n" +
-	"\x17LastVulnerabilityUpdate\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x17LastVulnerabilityUpdate2\xaf\x02\n" +
+	"\x17LastVulnerabilityUpdate\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x17LastVulnerabilityUpdate\x12e\n" +
+	"\x17per_source_last_updated\x18\x02 \x03(\v2..scanner.v4.Metadata.PerSourceLastUpdatedEntryR\x14perSourceLastUpdated\x1ac\n" +
+	"\x19PerSourceLastUpdatedEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x120\n" +
+	"\x05value\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x05value:\x028\x012\xaf\x02\n" +
 	"\aMatcher\x12\\\n" +
 	"\x12GetVulnerabilities\x12%.scanner.v4.GetVulnerabilitiesRequest\x1a\x1f.scanner.v4.VulnerabilityReport\x12;\n" +
 	"\vGetMetadata\x12\x16.google.protobuf.Empty\x1a\x14.scanner.v4.Metadata\x12B\n" +
@@ -378,7 +392,7 @@ func file_internalapi_scanner_v4_matcher_service_proto_rawDescGZIP() []byte {
 	return file_internalapi_scanner_v4_matcher_service_proto_rawDescData
 }
 
-var file_internalapi_scanner_v4_matcher_service_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_internalapi_scanner_v4_matcher_service_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_internalapi_scanner_v4_matcher_service_proto_goTypes = []any{
 	(*GetVulnerabilitiesRequest)(nil), // 0: scanner.v4.GetVulnerabilitiesRequest
 	(*GetSBOMRequest)(nil),            // 1: scanner.v4.GetSBOMRequest
@@ -386,29 +400,32 @@ var file_internalapi_scanner_v4_matcher_service_proto_goTypes = []any{
 	(*ScanSBOMRequest)(nil),           // 3: scanner.v4.ScanSBOMRequest
 	(*ScanSBOMResponse)(nil),          // 4: scanner.v4.ScanSBOMResponse
 	(*Metadata)(nil),                  // 5: scanner.v4.Metadata
-	(*Contents)(nil),                  // 6: scanner.v4.Contents
-	(*VulnerabilityReport)(nil),       // 7: scanner.v4.VulnerabilityReport
-	(*timestamppb.Timestamp)(nil),     // 8: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),             // 9: google.protobuf.Empty
+	nil,                               // 6: scanner.v4.Metadata.PerSourceLastUpdatedEntry
+	(*Contents)(nil),                  // 7: scanner.v4.Contents
+	(*VulnerabilityReport)(nil),       // 8: scanner.v4.VulnerabilityReport
+	(*timestamppb.Timestamp)(nil),     // 9: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),             // 10: google.protobuf.Empty
 }
 var file_internalapi_scanner_v4_matcher_service_proto_depIdxs = []int32{
-	6, // 0: scanner.v4.GetVulnerabilitiesRequest.contents:type_name -> scanner.v4.Contents
-	6, // 1: scanner.v4.GetSBOMRequest.contents:type_name -> scanner.v4.Contents
-	7, // 2: scanner.v4.ScanSBOMResponse.vulnerability_report:type_name -> scanner.v4.VulnerabilityReport
-	8, // 3: scanner.v4.Metadata.LastVulnerabilityUpdate:type_name -> google.protobuf.Timestamp
-	0, // 4: scanner.v4.Matcher.GetVulnerabilities:input_type -> scanner.v4.GetVulnerabilitiesRequest
-	9, // 5: scanner.v4.Matcher.GetMetadata:input_type -> google.protobuf.Empty
-	1, // 6: scanner.v4.Matcher.GetSBOM:input_type -> scanner.v4.GetSBOMRequest
-	3, // 7: scanner.v4.Matcher.ScanSBOM:input_type -> scanner.v4.ScanSBOMRequest
-	7, // 8: scanner.v4.Matcher.GetVulnerabilities:output_type -> scanner.v4.VulnerabilityReport
-	5, // 9: scanner.v4.Matcher.GetMetadata:output_type -> scanner.v4.Metadata
-	2, // 10: scanner.v4.Matcher.GetSBOM:output_type -> scanner.v4.GetSBOMResponse
-	4, // 11: scanner.v4.Matcher.ScanSBOM:output_type -> scanner.v4.ScanSBOMResponse
-	8, // [8:12] is the sub-list for method output_type
-	4, // [4:8] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	7,  // 0: scanner.v4.GetVulnerabilitiesRequest.contents:type_name -> scanner.v4.Contents
+	7,  // 1: scanner.v4.GetSBOMRequest.contents:type_name -> scanner.v4.Contents
+	8,  // 2: scanner.v4.ScanSBOMResponse.vulnerability_report:type_name -> scanner.v4.VulnerabilityReport
+	9,  // 3: scanner.v4.Metadata.LastVulnerabilityUpdate:type_name -> google.protobuf.Timestamp
+	6,  // 4: scanner.v4.Metadata.per_source_last_updated:type_name -> scanner.v4.Metadata.PerSourceLastUpdatedEntry
+	9,  // 5: scanner.v4.Metadata.PerSourceLastUpdatedEntry.value:type_name -> google.protobuf.Timestamp
+	0,  // 6: scanner.v4.Matcher.GetVulnerabilities:input_type -> scanner.v4.GetVulnerabilitiesRequest
+	10, // 7: scanner.v4.Matcher.GetMetadata:input_type -> google.protobuf.Empty
+	1,  // 8: scanner.v4.Matcher.GetSBOM:input_type -> scanner.v4.GetSBOMRequest
+	3,  // 9: scanner.v4.Matcher.ScanSBOM:input_type -> scanner.v4.ScanSBOMRequest
+	8,  // 10: scanner.v4.Matcher.GetVulnerabilities:output_type -> scanner.v4.VulnerabilityReport
+	5,  // 11: scanner.v4.Matcher.GetMetadata:output_type -> scanner.v4.Metadata
+	2,  // 12: scanner.v4.Matcher.GetSBOM:output_type -> scanner.v4.GetSBOMResponse
+	4,  // 13: scanner.v4.Matcher.ScanSBOM:output_type -> scanner.v4.ScanSBOMResponse
+	10, // [10:14] is the sub-list for method output_type
+	6,  // [6:10] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_internalapi_scanner_v4_matcher_service_proto_init() }
@@ -424,7 +441,7 @@ func file_internalapi_scanner_v4_matcher_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internalapi_scanner_v4_matcher_service_proto_rawDesc), len(file_internalapi_scanner_v4_matcher_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

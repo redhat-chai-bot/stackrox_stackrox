@@ -29,6 +29,31 @@ func (m *matcherMetadataStore) GetLastVulnerabilityUpdate(ctx context.Context) (
 	return t.UTC(), nil
 }
 
+// GetAllVulnerabilityUpdates implements MatcherMetadataStore.GetAllVulnerabilityUpdates.
+//
+// Returns all per-source vulnerability update timestamps.
+func (m *matcherMetadataStore) GetAllVulnerabilityUpdates(ctx context.Context) (map[string]time.Time, error) {
+	const selectAll = `SELECT key, update_timestamp FROM last_vuln_update;`
+	rows, err := m.pool.Query(ctx, selectAll)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	result := make(map[string]time.Time)
+	for rows.Next() {
+		var key string
+		var t time.Time
+		if err := rows.Scan(&key, &t); err != nil {
+			return nil, err
+		}
+		result[key] = t.UTC()
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
 // SetLastVulnerabilityUpdate implements MatcherMetadataStore.SetLastVulnerabilityUpdate.
 //
 // We use one row for each vulnerability bundle, keyed by their name.

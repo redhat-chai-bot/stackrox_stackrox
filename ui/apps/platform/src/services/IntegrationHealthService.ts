@@ -30,6 +30,7 @@ export type ScannerComponent = 'SCANNER' | 'SCANNER_V4';
 
 export type VulnerabilityDefinitionsInfo = {
     lastUpdatedTimestamp: string; // ISO 8601 timestamp
+    perSourceLastUpdated?: Record<string, string>; // source name -> ISO 8601 timestamp
 };
 
 export const fetchVulnerabilityDefinitionsInfo = (component: ScannerComponent) => {

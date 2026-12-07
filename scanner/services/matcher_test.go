@@ -19,6 +19,7 @@ import (
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type matcherServiceTestSuite struct {
@@ -184,6 +185,10 @@ func (s *matcherServiceTestSuite) Test_matcherService_GetMetadata() {
 		EXPECT().
 		GetLastVulnerabilityUpdate(gomock.Any()).
 		Return(now, nil)
+	s.matcherMock.
+		EXPECT().
+		GetAllVulnerabilityUpdates(gomock.Any()).
+		Return(nil, nil)
 
 	srv := NewMatcherService(s.matcherMock, nil)
 	res, err := srv.GetMetadata(s.ctx, protocompat.ProtoEmpty())
@@ -204,6 +209,44 @@ func (s *matcherServiceTestSuite) Test_matcherService_GetMetadata_error() {
 	res, err := srv.GetMetadata(s.ctx, protocompat.ProtoEmpty())
 	s.Error(err)
 	s.Nil(res)
+}
+
+func (s *matcherServiceTestSuite) Test_matcherService_GetMetadata_withPerSource() {
+	now := time.Now()
+	protoNow, err := protocompat.ConvertTimeToTimestampOrError(now)
+	s.Require().NoError(err)
+
+	earlier := now.Add(-time.Hour)
+	protoEarlier, err := protocompat.ConvertTimeToTimestampOrError(earlier)
+	s.Require().NoError(err)
+
+	perSource := map[string]time.Time{
+		"alpine.json.zst": now,
+		"debian.json.zst": earlier,
+	}
+
+	s.matcherMock.
+		EXPECT().
+		GetLastVulnerabilityUpdate(gomock.Any()).
+		Return(earlier, nil)
+	s.matcherMock.
+		EXPECT().
+		GetAllVulnerabilityUpdates(gomock.Any()).
+		Return(perSource, nil)
+
+	protoEarlierTS, err := protocompat.ConvertTimeToTimestampOrError(earlier)
+	s.Require().NoError(err)
+
+	srv := NewMatcherService(s.matcherMock, nil)
+	res, err := srv.GetMetadata(s.ctx, protocompat.ProtoEmpty())
+	s.NoError(err)
+	protoassert.Equal(s.T(), &v4.Metadata{
+		LastVulnerabilityUpdate: protoEarlierTS,
+		PerSourceLastUpdated: map[string]*timestamppb.Timestamp{
+			"alpine.json.zst": protoNow,
+			"debian.json.zst": protoEarlier,
+		},
+	}, res)
 }
 
 func (s *matcherServiceTestSuite) Test_matcherService_notes() {

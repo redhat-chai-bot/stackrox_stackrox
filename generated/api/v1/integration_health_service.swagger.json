@@ -234,6 +234,14 @@
         "lastUpdatedTimestamp": {
           "type": "string",
           "format": "date-time"
+        },
+        "perSourceLastUpdated": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "per_source_last_updated maps each vulnerability source (e.g., \"alpine.json.zst\")\nto its last update timestamp."
         }
       }
     },
